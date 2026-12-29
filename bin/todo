@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION=1.3_1
-VERDATE="October 06, 2026"
+VERSION=1.3_2
+VERDATE="December 19, 2026"
 
 todoDir="$HOME/folders/text"
 todoLocation="${todoDir}/todo.txt"
@@ -27,7 +27,7 @@ ${BOLD}usage${NC}
     --delete    -d  <index|a-b>         remove from todo list
     --edit      -e  <index> <newitem>   edit existing item
     --reset     -r                      clear todo
-    --color     -c  <color>             pair with add; \\033[0;<31-36>m
+    --color     -c  <color>             pair with add or edit
 "
 }
 
@@ -72,24 +72,35 @@ listTodoItems() {
 editTodoItem() {
     local index=$1
     local newItem=$2
-    local oldItem itemCol item
+    local newColor=$3
+    local oldItem itemCol  tmp
 
+    # check if number
+    if [[ ! "$index" =~ ^[1-9][0-9]*$ ]]; then
+        error "invalid todo index: $index"
+    fi
+
+    # find old item
     oldItem=$(sed -n "${index}p" "$todoLocation")
     [[ -z "$oldItem" ]] && error "invalid todo index: $index"
 
-    itemCol=$(extractColorFromItem "$oldItem")
-    item="\\${itemCol}${newItem}"
-    sed -i "${index}c\\${item}" "$todoLocation" # perform
+    itemCol="$(extractColorFromItem "$oldItem")"
+    [[ -n "$newColor" ]] && itemCol="$newColor"
+
+    tmp="$(mktemp)"
+    T="${itemCol}${newItem}" awk -v n="$index" \
+        'NR == n { print ENVIRON["T"]; next } { print }' \
+        "$todoLocation" > "$tmp" && mv "$tmp" "$todoLocation"
 }
 
 strToColor() {
     case "$1" in
-        red) echo "31";;
-        green) echo "32";;
-        yellow) echo "33";;
-        blue) echo "34";;
-        magenta|purple) echo "35";;
-        cyan) echo "36";;
+        red)            echo "38;2;220;50;47" ;; #uses absolute color
+        green)          echo "38;2;40;180;60" ;;
+        yellow)         echo "38;2;230;190;0" ;;
+        blue)           echo "38;2;50;110;230" ;;
+        magenta|purple) echo "38;2;190;60;200" ;;
+        cyan)           echo "38;2;0;180;200" ;;
         *) error "invalid color: $1" ;;
     esac
 }
@@ -153,8 +164,6 @@ while (($#)); do
             index="$1"
             shift
             edititem="$1"
-
-            editTodoItem "$index" "$edititem"
             ;;
         -r|--reset)
             newTodo="/tmp/todo.txt"
@@ -175,6 +184,10 @@ done
 
 if (( ${#add[@]} > 0 )); then
     addTodoItem "${color:-}"
+fi
+
+if [[ -n "${index:-}" && -v edititem ]]; then
+    editTodoItem "$index" "$edititem" "${color:-}"
 fi
 
 listTodoItems
