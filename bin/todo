@@ -2,7 +2,7 @@
 set -euo pipefail
 
 VERSION=1.3_2
-VERDATE="December 19, 2026"
+VERDATE="December 29, 2026"
 
 todoDir="$HOME/folders/text"
 todoLocation="${todoDir}/todo.txt"
