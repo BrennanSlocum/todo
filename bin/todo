@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION=1.3_2
-VERDATE="December 29, 2026"
+VERSION=1.3_4
+VERDATE="December 31, 2026"
 
 todoDir="$HOME/folders/text"
 todoLocation="${todoDir}/todo.txt"
