@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION=1.3_1
+VERSION=1.3_2
 VERDATE="January 01, 2027"
 
 todoDir="$HOME/folders/text"
